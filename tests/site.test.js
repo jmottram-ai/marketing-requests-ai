@@ -23,7 +23,7 @@ test("header, suite bar, and shared controls match the portfolio look", () => {
   assert.match(HTML, /alt="Back to jmottram-ai\.com home"/);
   assert.match(HTML, /title="Back to jmottram-ai\.com home"/);
   assert.match(HTML, /href="https:\/\/jmottram-ai\.com"/);
-  assert.deepEqual(SUITE_APPS.map((a) => a.label), ["Field Sales", "Service Coordinator", "Inventory", "People", "Marketing"]);
+  assert.deepEqual(SUITE_APPS.map((a) => a.label), ["Field Sales", "Service Coordinator", "Inventory", "Engagement", "Marketing"]);
   assert.ok(HTML.includes(suiteTopHtml()));
   assert.equal(parseFrom("inventory").id, "inventory");
   assert.match(CSS, /--bg:#0a1120/);
@@ -117,4 +117,18 @@ test("Live AI draft rewrite uses the visitor key once and never echoes it", asyn
   const text = await res.text();
   assert.equal(called, "https://api.openai.com/v1/chat/completions");
   assert.doesNotMatch(text, /sk-test-key/);
+});
+
+test("People is live in the suite bar and its return banner works", () => {
+  const people = SUITE_APPS.find((a) => a.id === "people");
+  assert.equal(people.live, true);
+  const link = '<a class="suite-item" data-app="people" href="https://people.jmottram-ai.com/?from=marketing">Engagement</a>';
+  assert.ok(HTML.includes(link));
+  assert.ok(suiteTopHtml().includes(link));
+  const from = parseFrom("people");
+  assert.equal(from.label, "Engagement");
+  const banner = suiteTopHtml(from);
+  assert.ok(banner.includes("You came here from <strong>Employee Engagement</strong>"));
+  assert.ok(banner.includes("Back to Employee Engagement"));
+  assert.ok(HTML.includes("Switch to the Employee Engagement demo from the demo suite bar."));
 });
