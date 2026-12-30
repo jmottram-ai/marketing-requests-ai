@@ -2,7 +2,7 @@
 // Add a status, field, or item type here and the views, forms, filters, and tests pick it up.
 
 export const COMPANY_NAME = "Northvale Works";
-export const APP_NAME = "Marketing Events & Materials AI";
+export const APP_NAME = "Marketing: Events, Requests & Calendar";
 export const APP_SHORT_NAME = "Marketing";
 export const STORAGE_KEY = "marketing-events-v1";
 export const DEMO_DATE = "2026-12-30";
