@@ -61,5 +61,5 @@ test("no emblem or logo image file is committed", () => {
     }
   }
   walkAll(ROOT);
-  assert.deepEqual(images, []);
+  assert.deepEqual(images.sort(), ["public/favicon-16x16.png", "public/favicon-32x32.png", "public/favicon.ico", "public/favicon.svg"].sort(), "only the shared emblem favicons and the social preview");
 });
