@@ -85,7 +85,7 @@ test("worker serves health, registration pages, and demo drafts", async () => {
 
   const drafts = await handleRequest(new Request("https://example.test/api/drafts", {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", origin: "https://marketing.jmottram-ai.com" },
     body: JSON.stringify({ mode: "demo", event: { id: "EV-03", name: "Preview", date: "2027-01-07", time: "17:30", location: "Northvale Hall", description: "Night" } }),
   }), {});
   assert.equal(drafts.status, 200);
@@ -105,7 +105,7 @@ test("Live AI draft rewrite uses the visitor key once and never echoes it", asyn
   };
   const res = await handleRequest(new Request("https://example.test/api/drafts", {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", origin: "https://marketing.jmottram-ai.com" },
     body: JSON.stringify({
       mode: "live",
       provider: "openai",

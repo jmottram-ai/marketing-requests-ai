@@ -1,3 +1,4 @@
+import { isAllowedOrigin } from "./origin.js";
 import { HOME_ICON_SOURCES, serveHomeIcon } from "./home-icons.js";
 /**
  * Cloudflare Worker: JSON API for Marketing Events & Materials AI.
@@ -76,6 +77,44 @@ async function parseJsonBody(request) {
   }
 }
 
+export const MAX_EVENT_FIELD_CHARS = 2000;
+export const MAX_EVENT_ID_CHARS = 64;
+export const MAX_POSTS = 12;
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function isRealIsoDate(value) {
+  if (typeof value !== "string" || !ISO_DATE.test(value)) return false;
+  const d = new Date(value + "T00:00:00.000Z");
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
+}
+
+/** Type-checks and length-limits the event and posts a caller sends to /api/drafts. */
+export function validateDraftEvent(event, posts) {
+  if (typeof event.id !== "string" || !event.id.trim() || event.id.length > MAX_EVENT_ID_CHARS)
+    return fail("invalid_event", "event.id must be a short string.");
+  if (!isRealIsoDate(event.date)) return fail("invalid_event", "event.date must be a real date in YYYY-MM-DD format.");
+  for (const field of ["name", "time", "location", "description", "type"]) {
+    if (event[field] === undefined || event[field] === null) continue;
+    if (typeof event[field] !== "string") return fail("invalid_event", "event." + field + " must be a string.");
+    if (event[field].length > MAX_EVENT_FIELD_CHARS)
+      return fail("event_too_long", "event." + field + " is limited to " + MAX_EVENT_FIELD_CHARS + " characters.", 413);
+  }
+  if (posts !== undefined && posts !== null) {
+    if (!Array.isArray(posts) || posts.length > MAX_POSTS) return fail("invalid_posts", "posts must be a short array.");
+    for (const p of posts) {
+      if (!p || typeof p !== "object" || Array.isArray(p)) return fail("invalid_posts", "Each post must be an object.");
+      for (const field of ["id", "kind", "platform", "body", "link"]) {
+        if (p[field] === undefined || p[field] === null) continue;
+        if (typeof p[field] !== "string") return fail("invalid_posts", "post." + field + " must be a string.");
+        if (p[field].length > MAX_EVENT_FIELD_CHARS)
+          return fail("posts_too_long", "post." + field + " is limited to " + MAX_EVENT_FIELD_CHARS + " characters.", 413);
+      }
+    }
+  }
+  return null;
+}
+
 export function isWorkersDevHost(hostname) {
   return hostname.toLowerCase().endsWith(".workers.dev");
 }
@@ -93,11 +132,14 @@ function decorateResponse(res, url, isMainPage = false) {
 }
 
 export async function handleDrafts(request, fetchImpl = fetch) {
+  if (!isAllowedOrigin(request)) return fail("origin_not_allowed", "This request did not come from an allowed site.", 403);
   const parsed = await parseJsonBody(request);
   if (parsed.error) return parsed.error;
   const body = parsed.body;
-  const event = body.event && typeof body.event === "object" ? body.event : null;
+  const event = body.event && typeof body.event === "object" && !Array.isArray(body.event) ? body.event : null;
   if (!event || !event.id) return fail("missing_event", "Provide the event to draft posts for.");
+  const invalid = validateDraftEvent(event, body.posts);
+  if (invalid) return invalid;
 
   const mode = body.mode === undefined ? "demo" : body.mode;
   if (mode !== "demo" && mode !== "live") return fail("invalid_mode", "mode must be 'demo' or 'live'.");
