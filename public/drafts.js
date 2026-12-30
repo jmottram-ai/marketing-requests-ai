@@ -8,6 +8,10 @@ export function platformLabel(id) {
   return PLATFORMS.find((p) => p.id === id)?.label || id;
 }
 
+export function postKindLabel(id) {
+  return POST_KINDS.find((k) => k.id === id)?.label || String(id || "").replace(/_/g, " ");
+}
+
 export function buildDraftPosts(event, origin) {
   const linkFor = (platform) => registrationUrl(event.id, platform, origin);
   return POST_KINDS.map((kind, idx) => {

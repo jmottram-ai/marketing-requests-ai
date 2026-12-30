@@ -13,7 +13,7 @@ import {
   statusById,
 } from "./config.js";
 import { addDays, businessDaysBetween, calendarDaysBetween } from "./dates.js";
-import { buildDraftPosts } from "./drafts.js";
+import { buildDraftPosts, platformLabel, postKindLabel } from "./drafts.js";
 import { buildSeedState } from "./seed.js";
 
 export function cloneState(state) {
@@ -509,7 +509,7 @@ export function calendarItems(state, filters = {}) {
       date: post.publishDate,
       eventId: event.id,
       postId: post.id,
-      title: post.platform + " · " + post.kind.replace("_", " "),
+      title: platformLabel(post.platform) + " · " + postKindLabel(post.kind),
       type: event.type,
     });
   }

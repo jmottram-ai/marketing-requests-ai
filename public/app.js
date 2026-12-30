@@ -10,6 +10,7 @@ import {
   eventTypeById,
 } from "./config.js";
 import { monthMatrix } from "./dates.js";
+import { platformLabel, postKindLabel } from "./drafts.js";
 import {
   addRequest,
   approveRequest,
@@ -209,7 +210,7 @@ function renderInventory() {
     '<label class="sr-only" for="flt-req">Filter by requester</label><select id="flt-req"><option value="all">All requesters</option>' + requesters.map((d) => '<option' + (ui.filters.requester === d ? " selected" : "") + ">" + esc(d) + "</option>").join("") + "</select>" +
     '<label class="sr-only" for="flt-area">Filter by area</label><select id="flt-area"><option value="all">Both areas</option><option value="merch"' + (ui.filters.area === "merch" ? " selected" : "") + ">Merch</option><option value=\"resource\"" + (ui.filters.area === "resource" ? " selected" : "") + ">Event resources</option></select>" +
     "</div></div>" +
-    '<div class="table-scroll"><table><thead><tr><th class="l">Requester</th><th class="l">Dept</th><th class="l">Items</th><th class="l">Needed</th><th class="l">Status</th><th>Turnaround</th><th class="l">Actions</th></tr></thead><tbody>' +
+    '<div class="table-scroll"><table class="queue-table"><colgroup><col><col><col><col><col><col><col></colgroup><thead><tr><th class="l">Requester</th><th class="l">Dept</th><th class="l">Items</th><th class="l">Needed</th><th class="l">Status</th><th>Turnaround</th><th class="l">Actions</th></tr></thead><tbody>' +
     queue.map((req) => {
       const conflicts = req.area === "resource" && req.status === "submitted" ? resourceConflicts(state, req) : [];
       const turn = requestTurnaround(req);
@@ -290,7 +291,7 @@ function renderSocial() {
       const posts = state.posts.filter((p) => p.eventId === event.id);
       return '<article class="post-event"><h3>' + esc(event.name) + '</h3><button type="button" class="ghost small" data-rewrite="' + event.id + '">Rewrite drafts</button>' +
         posts.map((post) =>
-          '<div class="post-card"><label for="post-' + post.id + '">' + esc(post.kind.replace("_", " ")) + " · " + esc(post.platform) + " · " + esc(post.publishDate) +
+          '<div class="post-card"><label for="post-' + post.id + '">' + esc(platformLabel(post.platform)) + " · " + esc(postKindLabel(post.kind)) + " · " + esc(post.publishDate) +
           '<textarea id="post-' + post.id + '" data-post="' + post.id + '" rows="3">' + esc(post.body) + "</textarea></label>" +
           '<div class="qr-mini">' + qrSvg(post.link, 96) + "</div>" +
           '<p class="hint">Status: ' + esc(POST_STATUSES.find((s) => s.id === post.status)?.label || post.status) + "</p>" +
