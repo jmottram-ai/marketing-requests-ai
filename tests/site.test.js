@@ -23,7 +23,7 @@ test("header, suite bar, and shared controls match the portfolio look", () => {
   assert.match(HTML, /alt="Back to jmottram-ai\.com home"/);
   assert.match(HTML, /title="Back to jmottram-ai\.com home"/);
   assert.match(HTML, /href="https:\/\/jmottram-ai\.com"/);
-  assert.deepEqual(SUITE_APPS.map((a) => a.label), ["Field Sales", "Triage", "Inventory", "People", "Marketing"]);
+  assert.deepEqual(SUITE_APPS.map((a) => a.label), ["Field Sales", "Service Coordinator", "Inventory", "People", "Marketing"]);
   assert.ok(HTML.includes(suiteTopHtml()));
   assert.equal(parseFrom("inventory").id, "inventory");
   assert.match(CSS, /--bg:#0a1120/);
