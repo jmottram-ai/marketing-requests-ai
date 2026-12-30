@@ -15,7 +15,7 @@ const MANIFEST = readFileSync(new URL("../public/manifest.webmanifest", import.m
 test("header, suite bar, and shared controls match the portfolio look", () => {
   assert.match(HTML, /Marketing Events &amp; Materials AI/);
   assert.match(HTML, /Event planner · QR registration · Marketing calendar · Merch &amp; event resources · 100% synthetic data/);
-  assert.match(HTML, /Updated Jan 2/);
+  assert.match(HTML, /Updated Dec 30/);
   assert.match(HTML, />How this works</);
   assert.match(HTML, /Demo Mode · \$0/);
   assert.match(HTML, />GitHub</);
