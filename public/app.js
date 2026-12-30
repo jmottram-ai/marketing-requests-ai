@@ -8,6 +8,7 @@ import {
   SOURCE_TAGS,
   VIEWS,
   eventTypeById,
+  STORAGE_KEY,
 } from "./config.js";
 import { monthMatrix } from "./dates.js";
 import { platformLabel, postKindLabel } from "./drafts.js";
@@ -43,7 +44,7 @@ import {
   updatePost,
 } from "./engine.js";
 import { qrSvg, registrationUrl } from "./qr.js";
-import { clearState, loadState, saveState } from "./store.js";
+import { clearState, loadState, mergeState, saveState, snapshotState } from "./store.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -60,11 +61,21 @@ const ui = {
 };
 
 let state = loadState();
+let savedState = snapshotState(state);
 if (!ui.eventId) ui.eventId = state.events.find((e) => e.date >= state.demoDate)?.id || state.events[0]?.id;
 if (!ui.availDate) ui.availDate = state.demoDate;
 
+function syncState() {
+  const latest = loadState();
+  if (JSON.stringify(latest) === JSON.stringify(savedState)) return false;
+  state = mergeState(savedState, state, latest);
+  savedState = snapshotState(latest);
+  return true;
+}
+
 function persist() {
-  saveState(state);
+  state = saveState(state, savedState);
+  savedState = snapshotState(state);
 }
 
 function origin() {
@@ -303,6 +314,7 @@ function renderSocial() {
 }
 
 function renderAll() {
+  syncState();
   renderKpis();
   renderViews();
   renderEvents();
@@ -330,7 +342,84 @@ function downloadPng(text, filename) {
   img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
 
+function fieldSelector(el) {
+  if (!el || el.nodeType !== 1) return null;
+  if (el.id) return "#" + CSS.escape(el.id);
+  const form = el.closest("form[id]");
+  if (form && el.getAttribute("name")) {
+    return "#" + CSS.escape(form.id) + ' [name="' + CSS.escape(el.getAttribute("name")) + '"]' +
+      (el.hasAttribute("value") ? '[value="' + CSS.escape(el.getAttribute("value")) + '"]' : "");
+  }
+  return null;
+}
+
+function renderExternalChanges() {
+  const fields = [];
+  for (const el of document.querySelectorAll("#event-form input, #event-form select, #event-form textarea, #req-form input, #req-form select, #req-form textarea")) {
+    const selector = fieldSelector(el);
+    if (selector) fields.push({ selector, value: el.value, checked: el.checked, checkbox: el.type === "checkbox" });
+  }
+  for (const el of document.querySelectorAll("[data-post]")) {
+    const post = state.posts.find((item) => item.id === el.dataset.post);
+    if (post && el.value !== post.body) fields.push({ selector: fieldSelector(el), value: el.value });
+  }
+
+  const active = document.activeElement;
+  const focusSelector = fieldSelector(active);
+  let selection = null;
+  if (active && typeof active.selectionStart === "number") {
+    try { selection = [active.selectionStart, active.selectionEnd, active.selectionDirection]; } catch { /* Not a text field. */ }
+  }
+  const social = document.querySelector("#draft-mode-seg");
+  const mode = social?.querySelector("button.active")?.dataset.mode;
+  const provider = $("byok-provider")?.value;
+  const apiKey = $("byok-key")?.value || "";
+  const target = $("ctrl-target");
+  const editingTarget = active === target;
+
+  if (!syncState()) return;
+  renderAll();
+
+  for (const field of fields) {
+    if (!field.selector) continue;
+    const el = document.querySelector(field.selector);
+    if (!el) continue;
+    if (field.checkbox) el.checked = field.checked;
+    else el.value = field.value;
+    if (el.id === "rq-area") el.dispatchEvent(new Event("change"));
+  }
+  if (mode) {
+    document.querySelectorAll("#draft-mode-seg button").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
+    $("draft-byok")?.classList.toggle("hidden", mode !== "live");
+  }
+  if ($("byok-provider") && provider != null) $("byok-provider").value = provider;
+  if ($("byok-key")) $("byok-key").value = apiKey;
+  if (target && !editingTarget) target.value = String(state.turnaroundTarget || 5);
+
+  if (focusSelector) {
+    const el = document.querySelector(focusSelector);
+    if (el && el !== document.activeElement) el.focus({ preventScroll: true });
+    if (el && selection) {
+      try { el.setSelectionRange(...selection); } catch { /* Not a text field. */ }
+    }
+  }
+}
+
+window.addEventListener("storage", (e) => {
+  if (e.key !== null && e.key !== STORAGE_KEY) return;
+  try {
+    if (e.storageArea && e.storageArea !== localStorage) return;
+  } catch {
+    return;
+  }
+  renderExternalChanges();
+});
+window.addEventListener("pageshow", (e) => {
+  if (e.persisted) renderExternalChanges();
+});
+
 document.addEventListener("click", (e) => {
+  syncState();
   const viewBtn = e.target.closest("#view-seg button[data-view]");
   if (viewBtn) { ui.view = viewBtn.dataset.view; renderAll(); return; }
   const pick = e.target.closest("[data-event]");
@@ -339,6 +428,7 @@ document.addEventListener("click", (e) => {
   if (open) { ui.eventId = open.dataset.openEvent; ui.view = "events"; renderAll(); return; }
   if (e.target.id === "btn-reset") {
     state = clearState();
+    savedState = snapshotState(state);
     ui.eventId = state.events[0].id;
     setMessage("Demo data restored.");
     renderAll();
@@ -346,6 +436,7 @@ document.addEventListener("click", (e) => {
   }
   if (e.target.id === "btn-toggle-reg") {
     const event = eventById(state, ui.eventId);
+    if (!event) { renderAll(); return; }
     const result = setRegistrationOpen(state, event.id, !event.registrationOpen);
     if (result.ok) { state = result.state; persist(); renderAll(); }
     return;
@@ -372,6 +463,7 @@ document.addEventListener("click", (e) => {
   const attend = e.target.closest("[data-attend]");
   if (attend) {
     const row = state.registrations.find((r) => r.id === attend.dataset.attend);
+    if (!row) { renderAll(); return; }
     const result = markAttended(state, attend.dataset.attend, !row.attended);
     if (result.ok) { state = result.state; persist(); renderAll(); }
     return;
@@ -388,6 +480,7 @@ document.addEventListener("click", (e) => {
   if (decline) {
     const reason = prompt("Reason for declining this request?");
     if (reason == null) return;
+    syncState();
     const result = declineRequest(state, decline.dataset.decline, reason);
     setMessage(result.ok ? "Request declined." : result.error);
     if (result.ok) { state = result.state; persist(); }
@@ -413,6 +506,7 @@ document.addEventListener("click", (e) => {
   const restock = e.target.closest("[data-restock]");
   if (restock) {
     const qty = Number(prompt("Simulated purchase quantity?", "24"));
+    syncState();
     const result = restockMerch(state, restock.dataset.restock, qty);
     setMessage(result.ok ? "Simulated restock recorded." : result.error);
     if (result.ok) { state = result.state; persist(); }
@@ -457,6 +551,7 @@ document.addEventListener("click", (e) => {
 });
 
 document.addEventListener("change", (e) => {
+  syncState();
   if (e.target.id === "flt-status") { ui.filters.status = e.target.value; renderAll(); }
   if (e.target.id === "flt-dept") { ui.filters.department = e.target.value; renderAll(); }
   if (e.target.id === "flt-req") { ui.filters.requester = e.target.value; renderAll(); }
@@ -478,6 +573,7 @@ document.addEventListener("change", (e) => {
 });
 
 document.addEventListener("submit", (e) => {
+  syncState();
   if (e.target.id === "event-form") {
     e.preventDefault();
     const reminders = [...document.querySelectorAll('#event-form input[name="reminder"]:checked')].map((b) => b.value);
@@ -515,6 +611,7 @@ document.addEventListener("submit", (e) => {
 });
 
 async function rewriteDrafts(eventId) {
+  syncState();
   const event = eventById(state, eventId);
   const posts = state.posts.filter((p) => p.eventId === eventId);
   const live = $("draft-mode-seg")?.querySelector("button.active")?.dataset.mode === "live";
@@ -527,6 +624,7 @@ async function rewriteDrafts(eventId) {
     const res = await fetch("/api/drafts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
     const data = await res.json();
     if (!res.ok) { setMessage(data.error?.message || "Could not rewrite drafts."); renderAll(); return; }
+    syncState();
     for (const post of data.posts || []) {
       const result = updatePost(state, post.id, { body: post.body });
       if (result.ok) state = result.state;
