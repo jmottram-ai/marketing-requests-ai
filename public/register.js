@@ -1,13 +1,33 @@
-import { CONSENT_WORDING, DEMO_DATE } from "./config.js";
+import { CONSENT_WORDING, DEMO_DATE, STORAGE_KEY } from "./config.js";
 import { eventById, registerForEvent, registrationGate, seatsTaken } from "./engine.js";
 import { parseRegisterRoute } from "./qr.js";
-import { loadState, saveState } from "./store.js";
+import { loadState, saveState, snapshotState } from "./store.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const card = document.getElementById("register-card");
+let confirmed = false;
 
 function route() {
   return parseRegisterRoute(location.pathname, location.search) || { eventId: "", source: "direct" };
+}
+
+function headerFor(state, event) {
+  const taken = seatsTaken(state, event.id);
+  return "<h2>" + esc(event.name) + "</h2>" +
+    "<p class=\"hint\">" + esc(event.date) + " · " + esc(event.time) + " · " + esc(event.location) + "</p>" +
+    "<p>" + esc(event.description) + "</p>" +
+    "<p class=\"hint\" id=\"reg-seats\">Seats taken: " + taken + " of " + event.seatLimit + "</p>";
+}
+
+function renderConfirmation() {
+  const saved = loadState();
+  const event = eventById(saved, route().eventId);
+  if (!event) {
+    confirmed = false;
+    render();
+    return;
+  }
+  card.innerHTML = headerFor(saved, event) + "<div class=\"ok-box\" role=\"status\">You are registered. Reminders, if you asked for them, are simulated in this demo and are never sent.</div>";
 }
 
 function render() {
@@ -19,11 +39,7 @@ function render() {
     return;
   }
   const gate = registrationGate(state, eventId);
-  const taken = seatsTaken(state, eventId);
-  const head = "<h2>" + esc(event.name) + "</h2>" +
-    "<p class=\"hint\">" + esc(event.date) + " · " + esc(event.time) + " · " + esc(event.location) + "</p>" +
-    "<p>" + esc(event.description) + "</p>" +
-    "<p class=\"hint\">Seats taken: " + taken + " of " + event.seatLimit + "</p>";
+  const head = headerFor(state, event);
   if (!gate.ok) {
     card.innerHTML = head + "<div class=\"error-box\" role=\"status\">" + esc(gate.message) + "</div>";
     return;
@@ -43,7 +59,9 @@ function render() {
   document.getElementById("reg-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const form = e.target;
-    const result = registerForEvent(loadState(), eventId, {
+    const before = loadState();
+    const base = snapshotState(before);
+    const result = registerForEvent(before, eventId, {
       name: form.name.value,
       email: form.email.value,
       mobile: form.mobile.value,
@@ -57,9 +75,41 @@ function render() {
       render();
       return;
     }
-    saveState(result.state);
-    card.innerHTML = head + "<div class=\"ok-box\" role=\"status\">You are registered. Reminders, if you asked for them, are simulated in this demo and are never sent.</div>";
+    saveState(result.state, base);
+    confirmed = true;
+    renderConfirmation();
   });
 }
+
+function refreshRegistration() {
+  if (confirmed) {
+    renderConfirmation();
+    return;
+  }
+  const saved = loadState();
+  const { eventId } = route();
+  const event = eventById(saved, eventId);
+  const form = document.getElementById("reg-form");
+  const seats = document.getElementById("reg-seats");
+  if (event && form && seats && registrationGate(saved, eventId).ok) {
+    // Update the count without discarding what the guest has typed.
+    seats.textContent = "Seats taken: " + seatsTaken(saved, eventId) + " of " + event.seatLimit;
+    return;
+  }
+  render();
+}
+
+window.addEventListener("storage", (e) => {
+  if (e.key !== null && e.key !== STORAGE_KEY) return;
+  try {
+    if (e.storageArea && e.storageArea !== localStorage) return;
+  } catch {
+    return;
+  }
+  refreshRegistration();
+});
+window.addEventListener("pageshow", (e) => {
+  if (e.persisted) refreshRegistration();
+});
 
 render();
