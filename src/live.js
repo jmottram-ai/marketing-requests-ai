@@ -20,6 +20,8 @@ export const DEFAULT_MODELS = {
   xai: "grok-3-mini",
 };
 
+export const MAX_MODEL_POST_CHARS = 2000;
+
 const SYSTEM_PROMPT = [
   "You rewrite three short social draft posts for a fictional company event.",
   "Keep each post's registration link exactly as given.",
@@ -118,8 +120,23 @@ export async function runLiveDrafts({ provider, apiKey, model, event, posts }, f
   const parsed = extractJson(rawText);
   const rewritten = base.map((post) => {
     const hit = Array.isArray(parsed?.posts) ? parsed.posts.find((p) => p.id === post.id) : null;
-    const body = typeof hit?.body === "string" && hit.body.trim() ? hit.body.trim() : post.body;
-    return { ...post, body: body.includes(post.link) ? body : body + " " + post.link };
+    const fromModel = typeof hit?.body === "string" && hit.body.trim();
+    const body = fromModel ? hit.body.trim() : post.body;
+    let full = body.includes(post.link) ? body : body + " " + post.link;
+    if (fromModel && full.length > MAX_MODEL_POST_CHARS) {
+      // Keep the complete registration link, which is at most 2,000 characters.
+      const link = typeof post.link === "string" ? post.link : "";
+      if (link.length >= MAX_MODEL_POST_CHARS - 1) {
+        full = link.slice(0, MAX_MODEL_POST_CHARS);
+      } else {
+        let cut = body.slice(0, MAX_MODEL_POST_CHARS - (link ? link.length + 1 : 0));
+        const last = cut.charCodeAt(cut.length - 1);
+        if (last >= 0xd800 && last <= 0xdbff) cut = cut.slice(0, -1);
+        cut = cut.trimEnd();
+        full = link ? cut + " " + link : cut;
+      }
+    }
+    return { ...post, body: full };
   });
   const scrubbed = scrubPii(event?.description || "");
   return {

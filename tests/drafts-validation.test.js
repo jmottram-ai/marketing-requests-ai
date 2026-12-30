@@ -8,7 +8,7 @@ const post = (body) =>
   handleRequest(
     new Request("https://marketing.jmottram-ai.com/api/drafts", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", origin: "https://marketing.jmottram-ai.com" },
       body: JSON.stringify(body),
     }),
     {}

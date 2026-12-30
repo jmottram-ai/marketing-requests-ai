@@ -1,3 +1,4 @@
+import { isAllowedOrigin } from "./origin.js";
 import { HOME_ICON_SOURCES, serveHomeIcon } from "./home-icons.js";
 /**
  * Cloudflare Worker: JSON API for Marketing Events & Materials AI.
@@ -131,6 +132,7 @@ function decorateResponse(res, url, isMainPage = false) {
 }
 
 export async function handleDrafts(request, fetchImpl = fetch) {
+  if (!isAllowedOrigin(request)) return fail("origin_not_allowed", "This request did not come from an allowed site.", 403);
   const parsed = await parseJsonBody(request);
   if (parsed.error) return parsed.error;
   const body = parsed.body;
