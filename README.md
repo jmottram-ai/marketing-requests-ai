@@ -1,4 +1,4 @@
-# Marketing Events & Materials AI
+# Marketing: Events, Requests & Calendar
 
 An event planner and materials tracker for a fictional company, Northvale Works. Staff plan events, share a QR registration page, watch a marketing calendar, and keep merch and borrowed event gear from running out or getting double-booked.
 

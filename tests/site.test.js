@@ -13,7 +13,7 @@ const CSS = readFileSync(new URL("../public/styles.css", import.meta.url), "utf8
 const MANIFEST = readFileSync(new URL("../public/manifest.webmanifest", import.meta.url), "utf8");
 
 test("header, suite bar, and shared controls match the portfolio look", () => {
-  assert.match(HTML, /Marketing Events &amp; Materials AI/);
+  assert.match(HTML, /Marketing: Events, Requests &amp; Calendar/);
   assert.match(HTML, /Event planner · QR registration · Marketing calendar · Merch &amp; event resources · 100% synthetic data/);
   assert.match(HTML, /Updated Dec 30/);
   assert.match(HTML, />How this works</);
@@ -122,7 +122,7 @@ test("Live AI draft rewrite uses the visitor key once and never echoes it", asyn
 test("People is live in the suite bar and its return banner works", () => {
   const people = SUITE_APPS.find((a) => a.id === "people");
   assert.equal(people.live, true);
-  const link = '<a class="suite-item" data-app="people" href="https://people.jmottram-ai.com/?from=marketing">Engagement</a>';
+  const link = '<a class="suite-item" data-app="people" href="https://people.jmottram-ai.com/?from=marketing" title="Employee Engagement" aria-label="Employee Engagement">Engagement</a>';
   assert.ok(HTML.includes(link));
   assert.ok(suiteTopHtml().includes(link));
   const from = parseFrom("people");
