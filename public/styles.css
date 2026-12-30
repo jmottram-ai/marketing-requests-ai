@@ -478,7 +478,8 @@ a.suite-item:hover{background:rgba(255,255,255,.1);color:#fff}
 .stack-form label,.reg-form label,.qr-box label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
 .stack-form input,.stack-form select,.stack-form textarea,.reg-form input,.qr-box input,textarea{background:#0a1326;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit}
 .check{flex-direction:row !important;align-items:flex-start;gap:8px !important;color:var(--text) !important;font-weight:500 !important}
-.check input{width:18px;height:18px;margin-top:2px;accent-color:var(--accent)}
+.check{min-height:44px;padding:6px 0;cursor:pointer}
+.check input{flex:none;width:20px;height:20px;margin-top:1px;accent-color:var(--accent)}
 fieldset{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
 legend{padding:0 6px;color:var(--muted);font-size:12px;font-weight:700}
 .row-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}

@@ -407,7 +407,12 @@ export function approveRequest(state, requestId) {
   if (req.area === "resource") {
     const conflicts = resourceConflicts(state, req);
     if (conflicts.length) {
-      return { ok: false, error: "Those event resources are already reserved on " + conflicts[0].date + ".", conflicts, state };
+      const c = conflicts[0];
+      const free = Math.max(0, c.owned - c.reserved);
+      const why = c.requested > c.owned
+        ? "only " + c.owned + " " + c.name + " exist in total"
+        : "only " + free + " of " + c.owned + " " + c.name + " are free on " + c.date;
+      return { ok: false, error: "Can't approve: " + c.requested + " requested, but " + why + ".", conflicts, state };
     }
   }
   const next = cloneState(state);
