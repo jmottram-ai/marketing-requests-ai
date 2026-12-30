@@ -118,3 +118,17 @@ test("Live AI draft rewrite uses the visitor key once and never echoes it", asyn
   assert.equal(called, "https://api.openai.com/v1/chat/completions");
   assert.doesNotMatch(text, /sk-test-key/);
 });
+
+test("People is live in the suite bar and its return banner works", () => {
+  const people = SUITE_APPS.find((a) => a.id === "people");
+  assert.equal(people.live, true);
+  const link = '<a class="suite-item" data-app="people" href="https://people.jmottram-ai.com/?from=marketing">People</a>';
+  assert.ok(HTML.includes(link));
+  assert.ok(suiteTopHtml().includes(link));
+  const from = parseFrom("people");
+  assert.equal(from.label, "People");
+  const banner = suiteTopHtml(from);
+  assert.ok(banner.includes("You came here from <strong>People</strong>"));
+  assert.ok(banner.includes("Back to People"));
+  assert.ok(HTML.includes("Switch to the People demo from the demo suite bar."));
+});
