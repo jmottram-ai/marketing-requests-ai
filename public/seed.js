@@ -1,4 +1,4 @@
-// Synthetic events, registrations, merch, resources, and requests for Northline Company.
+// Synthetic events, registrations, merch, resources, and requests for Northvale Works.
 // Dates are offsets from DEMO_DATE so the seeded demo never goes stale.
 
 import {
@@ -34,7 +34,7 @@ export const RESOURCES = [
 
 const FIRST = ["Avery", "Blair", "Casey", "Drew", "Eden", "Finley", "Gray", "Harper", "Indigo", "Jules", "Kai", "Logan", "Maren", "Noel", "Oakley", "Parker", "Quinn", "Remy", "Sage", "Tatum"];
 const LAST = ["Quinn", "Nguyen", "Holt", "Patel", "Walsh", "Shaw", "Molina", "Singh", "Cole", "Romero", "Bennett", "Cho", "Diaz", "Ellis", "Frost", "Grant", "Hayes", "Ibarra", "Jensen", "Keene"];
-const COMPANIES = ["Northline guest", "Cedar & Co.", "Lumenfield Partners", "Westbridge Supply", "Harborline Works", ""];
+const COMPANIES = ["Northvale guest", "Cedar & Co.", "Lumenfield Partners", "Westbridge Supply", "Harborline Works", ""];
 const SOURCES = ["qr", "linkedin", "facebook", "instagram", "direct", "qr", "linkedin", "direct"];
 
 function stamp(iso, hour = 9) {
@@ -46,14 +46,14 @@ function consent(checked, channel, at) {
 }
 
 const EVENT_ROWS = [
-  ["EV-01", "Year-end customer open house", "open_house", -18, "16:00", "Northline Hall", 40, false, allReminderIds(), "Past open house with check-in recorded."],
+  ["EV-01", "Year-end customer open house", "open_house", -18, "16:00", "Northvale Hall", 40, false, allReminderIds(), "Past open house with check-in recorded."],
   ["EV-02", "Field team product briefing", "briefing", -6, "09:30", "Westfield Training Room", 28, false, ["d7", "d1", "d0"], "Past briefing. Attendance is on the roster."],
-  ["EV-03", "New catalog preview night", "briefing", 8, "17:30", "Northline Hall", 36, true, allReminderIds(), "Walk through the new catalog with customers."],
+  ["EV-03", "New catalog preview night", "briefing", 8, "17:30", "Northvale Hall", 36, true, allReminderIds(), "Walk through the new catalog with customers."],
   ["EV-04", "Partner lunch and tabletop", "partner", 14, "11:30", "Riverbend Pavilion", 24, true, ["d15", "d7", "d1", "d0"], "Lunch for channel partners."],
   ["EV-05", "Hands-on installer training", "training", 21, "08:30", "Westfield Training Room", 20, true, ["d10", "d7", "d1"], "Morning training with a seat cap."],
   ["EV-06", "Community night on the lawn", "community", 32, "18:00", "Riverbend Pavilion", 50, true, allReminderIds(), "Open community evening with demos."],
-  ["EV-07", "Quarterly customer briefing", "briefing", 41, "10:00", "Northline Hall", 32, true, ["d30", "d15", "d1", "d0"], "Roadmap and service updates."],
-  ["EV-08", "Spring open house", "open_house", 55, "15:00", "Northline Hall", 45, true, allReminderIds(), "Afternoon open house for invited accounts."],
+  ["EV-07", "Quarterly customer briefing", "briefing", 41, "10:00", "Northvale Hall", 32, true, ["d30", "d15", "d1", "d0"], "Roadmap and service updates."],
+  ["EV-08", "Spring open house", "open_house", 55, "15:00", "Northvale Hall", 45, true, allReminderIds(), "Afternoon open house for invited accounts."],
   ["EV-09", "Partner planning workshop", "partner", 68, "09:00", "Westfield Training Room", 18, true, ["d15", "d10", "d7"], "Working session with partner leads."],
   ["EV-10", "Installer refresher day", "training", 77, "08:00", "Westfield Training Room", 22, true, ["d30", "d7", "d0"], "Refresher for certified installers."],
   ["EV-11", "Neighborhood community night", "community", 86, "17:00", "Riverbend Pavilion", 40, false, ["d15", "d1"], "Registration is closed while the program is finalized."],

@@ -1,7 +1,7 @@
 // Single source of truth for statuses, fields, item types, reminder choices, and consent wording.
 // Add a status, field, or item type here and the views, forms, filters, and tests pick it up.
 
-export const COMPANY_NAME = "Northline Company";
+export const COMPANY_NAME = "Northvale Works";
 export const APP_NAME = "Marketing Events & Materials AI";
 export const APP_SHORT_NAME = "Marketing";
 export const STORAGE_KEY = "marketing-events-v1";

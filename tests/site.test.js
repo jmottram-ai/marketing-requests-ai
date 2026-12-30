@@ -86,7 +86,7 @@ test("worker serves health, registration pages, and demo drafts", async () => {
   const drafts = await handleRequest(new Request("https://example.test/api/drafts", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ mode: "demo", event: { id: "EV-03", name: "Preview", date: "2027-01-07", time: "17:30", location: "Northline Hall", description: "Night" } }),
+    body: JSON.stringify({ mode: "demo", event: { id: "EV-03", name: "Preview", date: "2027-01-07", time: "17:30", location: "Northvale Hall", description: "Night" } }),
   }), {});
   assert.equal(drafts.status, 200);
   const data = await drafts.json();
@@ -110,7 +110,7 @@ test("Live AI draft rewrite uses the visitor key once and never echoes it", asyn
       mode: "live",
       provider: "openai",
       apiKey: "sk-test-key-1234567890",
-      event: { id: "EV-03", name: "Preview", date: "2027-01-07", time: "17:30", location: "Northline Hall", description: "Night" },
+      event: { id: "EV-03", name: "Preview", date: "2027-01-07", time: "17:30", location: "Northvale Hall", description: "Night" },
     }),
   }), {}, mockFetch);
   assert.equal(res.status, 200);

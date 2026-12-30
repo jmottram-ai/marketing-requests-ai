@@ -1,6 +1,6 @@
 # Marketing Events & Materials AI
 
-An event planner and materials tracker for a fictional company, Northline Company. Staff plan events, share a QR registration page, watch a marketing calendar, and keep merch and borrowed event gear from running out or getting double-booked.
+An event planner and materials tracker for a fictional company, Northvale Works. Staff plan events, share a QR registration page, watch a marketing calendar, and keep merch and borrowed event gear from running out or getting double-booked.
 
 **Live demo:** [https://marketing.jmottram-ai.com](https://marketing.jmottram-ai.com)
 **Portfolio:** [https://jmottram-ai.com](https://jmottram-ai.com)
