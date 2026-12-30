@@ -468,6 +468,11 @@ document.addEventListener("change", (e) => {
   if (e.target.id === "ev-all") {
     document.querySelectorAll('#event-form input[name="reminder"]').forEach((box) => { box.checked = e.target.checked; });
   }
+  if (e.target.name === "reminder") {
+    const boxes = [...document.querySelectorAll('#event-form input[name="reminder"]')];
+    const all = $("ev-all");
+    if (all) all.checked = boxes.length > 0 && boxes.every((box) => box.checked);
+  }
 });
 
 document.addEventListener("submit", (e) => {
