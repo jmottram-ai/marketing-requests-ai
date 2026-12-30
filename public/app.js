@@ -3,6 +3,7 @@ import {
   DEPARTMENTS,
   EVENT_TYPES,
   REMINDER_OPTIONS,
+  POST_STATUSES,
   REQUEST_STATUSES,
   SOURCE_TAGS,
   VIEWS,
@@ -292,7 +293,7 @@ function renderSocial() {
           '<div class="post-card"><label for="post-' + post.id + '">' + esc(post.kind.replace("_", " ")) + " · " + esc(post.platform) + " · " + esc(post.publishDate) +
           '<textarea id="post-' + post.id + '" data-post="' + post.id + '" rows="3">' + esc(post.body) + "</textarea></label>" +
           '<div class="qr-mini">' + qrSvg(post.link, 96) + "</div>" +
-          '<p class="hint">Status: ' + esc(post.status) + "</p>" +
+          '<p class="hint">Status: ' + esc(POST_STATUSES.find((s) => s.id === post.status)?.label || post.status) + "</p>" +
           '<div class="row-actions"><button type="button" class="ghost small" data-save-post="' + post.id + '">Save edit</button>' +
           '<button type="button" class="ghost small" data-approve-post="' + post.id + '">Approved</button>' +
           '<button type="button" class="ghost small" data-publish-post="' + post.id + '">Published (simulated)</button></div></div>'
