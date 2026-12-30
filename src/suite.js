@@ -5,7 +5,7 @@ export const SUITE_APPS = [
   { id: "field-sales", label: "Field Sales", url: "https://map.jmottram-ai.com/" },
   { id: "triage", label: "Triage", url: "https://triage.jmottram-ai.com/" },
   { id: "inventory", label: "Inventory", url: "https://inventory.jmottram-ai.com/" },
-  { id: "people", label: "People", url: "https://people.jmottram-ai.com/" },
+  { id: "people", label: "People", url: "https://people.jmottram-ai.com/", live: false }, // set live: true on People launch day
   { id: "marketing", label: "Marketing", url: "https://marketing.jmottram-ai.com/" },
 ];
 const CURRENT = "marketing";
@@ -22,7 +22,7 @@ export function parseFrom(raw) {
 }
 
 export function suiteTopHtml(from = null) {
-  const items = SUITE_APPS.map((a) => a.id === CURRENT
+  const items = SUITE_APPS.filter((a) => a.live !== false).map((a) => a.id === CURRENT
     ? '<li><span class="suite-item suite-current" data-app="' + a.id + '" aria-current="page">' + a.label + "</span></li>"
     : '<li><a class="suite-item" data-app="' + a.id + '" href="' + esc(withParam(a.url, "from", CURRENT)) + '">' + a.label + "</a></li>").join("");
   let banner = "";
